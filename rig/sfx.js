@@ -50,28 +50,26 @@ module.exports = function (DURATION) {
     typing(t0, t1, rate = 11, o = {}) { const r = rng(Math.round(t0 * 100) + 3); let t = t0; let i = 0; while (t < t1) { S.at(t, 'key', { pitch: 0.85 + 0.3 * Math.abs(r()), seed: i++, gain: (o.gain ?? 0.16) * (0.7 + 0.3 * Math.abs(r())), x: o.x ?? 540 }); t += (1 / rate) * (0.55 + 0.9 * Math.abs(r())); } return S; },
     // tiptoe steps on pizzicato strings
     steps(t0, t1, every, o = {}) { const scale = o.notes || [60, 64, 62, 65, 64, 67, 65, 69]; let i = 0; for (let t = t0; t < t1; t += every, i++) S.at(t, 'pizz', { midi: scale[i % scale.length] + (o.up || 0), gain: o.gain ?? 0.3, x: o.x0 !== undefined ? o.x0 + ((o.x1 - o.x0) * (t - t0)) / (t1 - t0) : 540 }); return S; },
-    // THE SERIES THEME — a sneaky pizzicato-and-marimba loop that every episode shares.
-    //   start/end: where the loop plays; the last chord lands on `end`. duck: [[t0, t1, level]] pulls it down under a gag.
-    music({ start = 0, end = DURATION - 2, bpm = 104, gain = 1.25, duck = [], transpose = 0 } = {}) {
+    // THE SERIES THEME — calm and quiet: soft electric-piano arpeggios over a warm pad, far in the background.
+    //   start/end: where it plays; the last chord lands on `end` and rings out. duck: optional [[t0, t1, level]].
+    music({ start = 0, end = DURATION - 2, bpm = 76, gain = 0.3, duck = [], transpose = 0 } = {}) {
       const beat = 60 / bpm, bar = beat * 4, tr = transpose;
-      const BASS = [[48, 43, 48, 43], [44, 51, 44, 51], [41, 48, 41, 48], [43, 50, 43, 47]];
-      const TUNE = [[[0, 72], [2, 75], [3, 79], [6, 75]], [[0, 72], [2, 75], [3, 80], [6, 77]], [[0, 77], [2, 72], [3, 68], [5, 72], [6, 77]], [[0, 79], [2, 74], [4, 71], [6, 67], [7, 71]]];
+      const CH = [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 47, 50, 52]]; // Cmaj7  Am7  Fmaj7  G6
+      const ARP = [0, 2, 1, 2, 3, 2, 1, 2];
       let b = 0;
-      for (let t0 = start; t0 + bar <= end + 1e-6; t0 += bar, b++) {
-        const k = b % 4, loop = Math.floor(b / 4);
-        BASS[k].forEach((m, i) => mus.addMono(I.pizz(m + tr, { seed: i + 1 }), t0 + i * beat, 0.5, -0.15));
-        for (const i of [1, 3]) { mus.addMono(I.woodTick(0.55), t0 + i * beat, 0.1, 0.3); mus.addMono(I.shaker(0.6), t0 + i * beat + beat / 2, 0.07, 0.4); }
-        if (b === 0) continue; // the bass walks in alone
-        for (const [st, m] of TUNE[k]) { const x = I.marimba(m + tr, { decay: 0.3, thock: 0.25 }); mus.addMono(x, t0 + st * (beat / 2), 0.34, 0.15); musWet.addMono(x, t0 + st * (beat / 2), 0.1, 0.15); if (loop % 2 === 1) mus.addMono(I.musicBox(m + tr + 12, { decay: 0.5 }), t0 + st * (beat / 2), 0.1, -0.3); }
+      for (let t0 = start; t0 + bar * 0.5 <= end + 1e-6; t0 += bar, b++) {
+        const c = CH[b % 4], len = Math.min(bar, end - t0);
+        for (const m of c) { const p = I.padNote(m + tr, len, { cutoff: 850, attack: 0.7, release: 1.4 }); mus.addStereo(p.L, p.R, t0, 0.07); }
+        mus.addMono(I.bass(c[0] - 12 + tr, beat * 3, { bright: 0.15, sub: 0.6 }), t0, 0.22, 0);
+        ARP.forEach((k, i) => { const t = t0 + i * (beat / 2); if (t >= end - 0.05) return; const x = I.epiano(c[k] + 12 + tr, beat * 1.2, { index: 0.9, decay: 0.9 }); mus.addMono(x, t, i % 4 === 0 ? 0.2 : 0.14, i % 2 ? 0.25 : -0.25); musWet.addMono(x, t, 0.1, 0); });
       }
-      // the button: a little major arpeggio as he wins
-      [60, 64, 67, 72].forEach((m, i) => { const x = I.marimba(m + tr, { decay: 0.6 }); mus.addMono(x, end + i * 0.09, 0.3, 0); musWet.addMono(x, end + i * 0.09, 0.2, 0); });
-      mus.addMono(I.pizz(36 + tr), end, 0.5, 0);
-      const env = (t) => { let g = Math.min(1, Math.max(0, (t - start) / 0.05)); for (const [a, z, lv] of duck) { const k = Math.min(1, Math.max(0, (t - a) / 0.18)) * Math.min(1, Math.max(0, (z - t) / 0.3)); g *= 1 - (1 - lv) * k; } return g * gain; };
+      // the last chord: a slow C major that rings out as he wins
+      [48, 55, 64, 67, 72].forEach((m, i) => { const x = I.epiano(m + tr, 2.4, { index: 0.8, decay: 1.6 }); mus.addMono(x, end + i * 0.14, 0.2, 0); musWet.addMono(x, end + i * 0.14, 0.16, 0); });
+      const env = (t) => { let g = Math.min(1, Math.max(0, (t - start) / 1.2)); for (const [a, z, lv] of duck) { const k = Math.min(1, Math.max(0, (t - a) / 0.3)) * Math.min(1, Math.max(0, (z - t) / 0.4)); g *= 1 - (1 - lv) * k; } return g * gain; };
       mus.applyGain(env); musWet.applyGain(env);
       return S;
     },
-    write(file, drive = 0.75) { const mix = MIX.mixdown({ dry, wet: reverb(wet, { room: 0.7, damp: 0.4 }), mus, musWet: reverb(musWet, { room: 0.6, damp: 0.5 }) }, { dry: 1, wet: 1, mus: 1, musWet: 1 }); MIX.highpass(mix, 30); MIX.master(mix, drive); MIX.writeWav(path.resolve(file), mix); console.log('wrote', file, 'LUFS', MIX.lufs(mix).toFixed(1)); },
+    write(file, drive = 0.75) { const mix = MIX.mixdown({ dry, wet: reverb(wet, { room: 0.7, damp: 0.4 }), mus, musWet: reverb(musWet, { room: 0.6, damp: 0.5 }) }, { dry: 1, wet: 1, mus: 1, musWet: 1 }, { stemDir: process.env.STEMS ? path.resolve('out') : null }); MIX.highpass(mix, 30); MIX.master(mix, drive); MIX.writeWav(path.resolve(file), mix); console.log('wrote', file, 'LUFS', MIX.lufs(mix).toFixed(1)); },
   };
   return S;
 };
