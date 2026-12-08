@@ -34,4 +34,6 @@ S.at(21.75, 'trombone', { gain: 0.34, x: 260, verb: 0.3 });
 S.steps(23.02, 24.0, 0.13, { x0: 765, x1: 600, notes: [67, 65, 64, 62, 60, 62, 64, 60], gain: 0.24 }).at(23.98, 'scrape', { dur: 0.55, gain: 0.2, x: 650 }).at(24.6, 'thud', { f: 130, d: 0.05, gain: 0.26, x: 600 }).at(24.85, 'sigh', { gain: 0.3, x: 250 });
 S.at(24.9, 'purr', { dur: 4.9, gain: 0.3, x: 600 }).at(25.7, 'snore', { gain: 0.3, x: 250 }).at(27.45, 'snore', { gain: 0.3, x: 250 }).at(28.9, 'snore', { gain: 0.24, x: 250 });
 S.at(27.36, 'ding', { f: 2093, d: 0.7, gain: 0.2, verb: 0.5 }).at(27.36, 'box', { midi: 96, gain: 0.22, verb: 0.5 });
+// the theme: silent under the hook, pulled down under the quiet gags, button on the slow blink
+S.music({ start: 2.2, end: 27.36, duck: [[8.3, 9.3, 0.15], [11.15, 12.2, 0.3], [15.25, 16.5, 0.12], [19.0, 20.9, 0.15], [21.7, 23.3, 0.25]] });
 S.write('out/music.wav');

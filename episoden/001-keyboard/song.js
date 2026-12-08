@@ -28,4 +28,6 @@ S.at(23.96, 'slide', { f0: 260, f1: 1150, dur: 0.34, vib: 0.02, gain: 0.3, x: 60
 S.at(24.95, 'whoosh', { dur: 0.38, f0: 1600, f1: 300, gain: 0.3, x: 600 }).at(25.33, 'thwack', { gain: 0.6, x: 600 }).at(25.33, 'thud', { f: 75, d: 0.14, gain: 0.8, x: 600 }).at(25.7, 'sigh', { gain: 0.34, x: 250 });
 S.steps(26.27, 26.95, 0.13, { x0: 868, x1: 600, notes: [67, 65, 64, 62, 60, 62], gain: 0.26 }).at(27.5, 'thud', { f: 130, d: 0.05, gain: 0.26, x: 600 }).at(27.55, 'purr', { dur: 2.4, gain: 0.32, x: 600 });
 S.at(28.0, 'ding', { f: 2093, d: 0.7, gain: 0.2, verb: 0.5 }).at(28.0, 'box', { midi: 96, gain: 0.22, verb: 0.5 });
+// the theme: pulled down under the stare and the slow paw, cut by the slam, button on the slow blink
+S.music({ start: 0.1, end: 28.0, duck: [[5.15, 8.0, 0.12], [12.3, 15.0, 0.12], [15.5, 16.5, 0.15], [22.1, 23.6, 0.25], [25.3, 26.2, 0]] });
 S.write('out/music.wav');
